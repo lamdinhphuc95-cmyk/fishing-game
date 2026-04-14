@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fishing Legend Pro</title>
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: linear-gradient(#4ecdc4, #1a535c);
+  font-family: Arial;
+}
+
+#fish {
+  position: absolute;
+  font-size: 40px;
+  top: 50%;
+}
+
+#ui {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: white;
+}
+
+#powerBar {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  width: 200px;
+  height: 20px;
+  border: 2px solid white;
+}
+
+#power {
+  height: 100%;
+  width: 0%;
+  background: yellow;
+}
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+  💰 Gold: <span id="gold">0</span><br>
+  🎯 Combo: <span id="combo">0</span>
+</div>
+
+<div id="fish">🐟</div>
+
+<div id="powerBar">
+  <div id="power"></div>
+</div>
+
+<script>
+let fish = document.getElementById("fish");
+let goldEl = document.getElementById("gold");
+let comboEl = document.getElementById("combo");
+let powerBar = document.getElementById("power");
+
+let x = -100;
+let speed = 2;
+let gold = 0;
+let combo = 0;
+let holding = false;
+let power = 0;
+
+let fishTypes = [
+  {icon:"🐟", hp:50, reward:10},
+  {icon:"🐠", hp:80, reward:20},
+  {icon:"🐡", hp:120, reward:40},
+  {icon:"🦈", hp:200, reward:100}
+];
+
+let currentFish = spawnFish();
+
+function spawnFish() {
+  let f = fishTypes[Math.floor(Math.random()*fishTypes.length)];
+  fish.innerText = f.icon;
+  return {...f, currentHp: f.hp};
+}
+
+function moveFish() {
+  x += speed;
+  fish.style.left = x + "px";
+
+  if (x > window.innerWidth) {
+    x = -100;
+    currentFish = spawnFish();
+    combo = 0;
+  }
+
+  requestAnimationFrame(moveFish);
+}
+moveFish();
+
+// giữ màn hình = kéo cá
+document.body.addEventListener("touchstart", () => {
+  holding = true;
+});
+
+document.body.addEventListener("touchend", () => {
+  holding = false;
+});
+
+// game loop
+setInterval(() => {
+  if (holding) {
+    power += 2;
+    if (power > 100) power = 100;
+
+    let fishX = fish.getBoundingClientRect().left;
+
+    if (fishX > window.innerWidth/3 && fishX < window.innerWidth*2/3) {
+      currentFish.currentHp -= power * 0.3;
+
+      if (currentFish.currentHp <= 0) {
+        gold += currentFish.reward;
+        combo++;
+        currentFish = spawnFish();
+        x = -100;
+      }
+    }
+  } else {
+    power -= 3;
+    if (power < 0) power = 0;
+  }
+
+  powerBar.style.width = power + "%";
+  goldEl.innerText = gold;
+  comboEl.innerText = combo;
+
+}, 50);
+</script>
+
+</body>
+</html>
